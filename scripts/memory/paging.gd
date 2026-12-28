@@ -18,11 +18,38 @@ extends Node
 
 var page_dir: Array[PackedInt32Array] = []
 
+class pf_manager:
+	var frames: PackedByteArray
+	var free_frames: int
+
+var page_frame_manager: pf_manager = pf_manager.new()
+
 func _init() -> void:
 	page_dir.resize(1024)
+	page_frame_manager.frames.resize(Consts.PAGE_FRAME_COUNT)
+	page_frame_manager.frames.fill(0)
+	page_frame_manager.free_frames = Consts.PAGE_FRAME_COUNT
 
-func get_table(d: int) -> PackedInt32Array:
+func paging_get_table(d: int) -> PackedInt32Array:
 	if page_dir[d].is_empty():
 		page_dir[d].resize(1024)
 		page_dir[d].fill(0)
 	return page_dir[d]
+
+func paging_allocate_frame(virt_addr: int) -> bool:
+	var i: int = 0
+	while (i < page_frame_manager.free_frames && page_frame_manager.frames[i]):
+		i+=1
+	if (i >= Consts.PAGE_FRAME_COUNT):
+		return false
+	
+	var pd_idx: int = virt_addr >> 22
+	var pt_idx: int = (virt_addr >> 12) & 0x3FF
+	
+	var table: PackedInt32Array = paging_get_table(pd_idx) # to make sure that, if it doesnt exist yet we map it
+	if (table[pt_idx] & 1): return false
+	page_dir[pd_idx][pt_idx] = (i * Consts.PAGE_FRAME_SIZE) | (0b111)
+	page_frame_manager.frames[i] = 1
+	page_frame_manager.free_frames -= 1
+	return true
+	
