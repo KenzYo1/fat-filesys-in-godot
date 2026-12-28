@@ -49,7 +49,19 @@ func paging_allocate_frame(virt_addr: int) -> bool:
 	var table: PackedInt32Array = paging_get_table(pd_idx) # to make sure that, if it doesnt exist yet we map it
 	if (table[pt_idx] & 1): return false
 	page_dir[pd_idx][pt_idx] = (i * Consts.PAGE_FRAME_SIZE) | (0b111)
-	page_frame_manager.frames[i] = 1
+	page_frame_manager.frames[i] = true
 	page_frame_manager.free_frames -= 1
+	return true
+
+func paging_free_frame(virt_addr: int) -> bool:
+	var pd_idx: int = virt_addr >> 22
+	var pt_idx: int = (virt_addr >> 12) & 0x3FF
+	var table: PackedInt32Array = page_dir[pd_idx]
+	if (table[pt_idx] & 0): return false
+	var frame_idx: int = (table[pt_idx] >> 12) / Consts.PAGE_FRAME_SIZE
+	if (frame_idx > Consts.PAGE_FRAME_COUNT): return false
+	page_frame_manager.frames[frame_idx] = false
+	page_frame_manager.free_frames += 1
+	table[pt_idx] = 0
 	return true
 	
