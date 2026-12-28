@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://ml6p05nfgsl3"]
+
+[ext_resource type="Script" uid="uid://cfoqqu2vqf1lp" path="res://scripts/misc/init_fs.gd" id="1_wm5da"]
+
+[node name="Init" type="Node" unique_id=656808620]
+script = ExtResource("1_wm5da")
