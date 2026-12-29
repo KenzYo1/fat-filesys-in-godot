@@ -15,7 +15,7 @@ static func init_heap() -> void:
 	new_mem.addr = 0
 	new_mem.size = 4096
 	free_mem_heap.append(new_mem)
-	mem_heap_end = 0
+	mem_heap_end = 4096
 
 func align_up(size: int, to: int) -> int:
 	return ((size + to - 1) / to) * to
@@ -43,9 +43,9 @@ func grow_heap(size: int) -> bool:
 # simple first fit
 func mem_malloc(size: int) -> int:
 	if (!can_allocate(size)):
-		return 0
+		return -1
 	var found: bool = false
-	var addr: int = 0
+	var addr: int = -1
 	for i in range(len(free_mem_heap)):
 		if (free_mem_heap[i].size >= size):
 			found = true
@@ -56,7 +56,7 @@ func mem_malloc(size: int) -> int:
 	
 	if (!found):
 		if(!grow_heap(size)):
-			return 0
+			return -1
 		return free_mem_heap[len(free_mem_heap) - 1].addr
 	return addr
 
