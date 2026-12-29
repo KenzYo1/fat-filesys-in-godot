@@ -16,7 +16,7 @@ extends Node
 # [8--11]: reserved
 # [12--31]: phys_base_addr
 
-var page_dir: Array[PackedInt32Array] = []
+static var page_dir: Array[PackedInt32Array] = []
 
 class pf_manager:
 	var frames: PackedByteArray
@@ -30,13 +30,13 @@ func _init() -> void:
 	page_frame_manager.frames.fill(0)
 	page_frame_manager.free_frames = Consts.PAGE_FRAME_COUNT
 
-func paging_get_table(d: int) -> PackedInt32Array:
+static func paging_get_table(d: int) -> PackedInt32Array:
 	if page_dir[d].is_empty():
 		page_dir[d].resize(1024)
 		page_dir[d].fill(0)
 	return page_dir[d]
 
-func paging_allocate_frame(virt_addr: int) -> bool:
+static func paging_allocate_frame(virt_addr: int) -> bool:
 	var i: int = 0
 	while (i < page_frame_manager.free_frames && page_frame_manager.frames[i]):
 		i+=1
@@ -53,7 +53,7 @@ func paging_allocate_frame(virt_addr: int) -> bool:
 	page_frame_manager.free_frames -= 1
 	return true
 
-func paging_free_frame(virt_addr: int) -> bool:
+static func paging_free_frame(virt_addr: int) -> bool:
 	var pd_idx: int = virt_addr >> 22
 	var pt_idx: int = (virt_addr >> 12) & 0x3FF
 	var table: PackedInt32Array = page_dir[pd_idx]
@@ -64,4 +64,8 @@ func paging_free_frame(virt_addr: int) -> bool:
 	page_frame_manager.free_frames += 1
 	table[pt_idx] = 0
 	return true
-	
+
+static func check_addr(virt_addr: int) -> bool:
+	var pd_idx: int = virt_addr >> 22
+	var pt_idx: int = (virt_addr >> 12) & 0x3FF
+	return (page_dir[pd_idx][pt_idx] & 0)
