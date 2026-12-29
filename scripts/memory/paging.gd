@@ -22,7 +22,7 @@ class pf_manager:
 	var frames: PackedByteArray
 	var free_frames: int
 
-var page_frame_manager: pf_manager = pf_manager.new()
+static var page_frame_manager: pf_manager = pf_manager.new()
 
 func _init() -> void:
 	page_dir.resize(1024)
