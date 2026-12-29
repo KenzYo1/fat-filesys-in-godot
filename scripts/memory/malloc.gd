@@ -45,13 +45,53 @@ func mem_malloc(size: int) -> int:
 	if (!can_allocate(size)):
 		return 0
 	var found: bool = false
-	for i in range(len(mem_heap)):
-		if (mem_heap[i].size >= size):
+	var addr: int = 0
+	for i in range(len(free_mem_heap)):
+		if (free_mem_heap[i].size >= size):
 			found = true
+			addr = free_mem_heap[i].addr
+			var mem: mem_element = free_mem_heap.pop_at(i)
+			used_mem_heap.append(mem)
 			break
-		
 	
-	return 0
+	if (!found):
+		if(!grow_heap(size)):
+			return 0
+		return free_mem_heap[len(free_mem_heap) - 1].addr
+	return addr
+
 
 func mem_free(ptr: int) -> void:
-	pass
+	var found: bool = false
+	var mem: mem_element = null
+	for i in range(len(used_mem_heap)):
+		if (used_mem_heap[i].addr == ptr):
+			found = true
+			mem = used_mem_heap.pop_at(i)
+			break
+	if (!found):
+		return
+	
+	var el_1: int = -1
+	var el_2: int = -1
+	for i in range(len(free_mem_heap) - 1):
+		if (free_mem_heap[i].addr == ptr - mem.size):
+			el_1 = i
+		if (free_mem_heap[i+1].addr == ptr + mem.size):
+			el_2 = i+1
+		if (free_mem_heap[i].addr > ptr):
+			break
+	
+	if (el_1 != -1):
+		mem.addr = free_mem_heap[el_1].addr
+		mem.size += free_mem_heap[el_1].size
+		free_mem_heap.pop_at(el_1).free()
+	if (el_2 != -1):
+		mem.size += free_mem_heap[el_2].size
+		free_mem_heap.pop_at(el_2).free()
+	for i in range(len(free_mem_heap) - 1):
+		if (free_mem_heap[i+1].addr > mem.addr):
+			free_mem_heap.insert(i, mem)
+			return
+	free_mem_heap.append(mem)
+		
