@@ -43,3 +43,9 @@ static func write_sector(sector: int, buf: PackedByteArray) -> bool:
 	disk.seek(sector * Consts.BLOCK_SIZE)
 	disk.store_buffer(buf)
 	return disk.get_error() == OK
+
+# Disk is partitioned as such (sectors):
+# [0] boot
+# [1--64] FAT
+# [65--96] Root entries
+# [97--65535] data 

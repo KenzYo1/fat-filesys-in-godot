@@ -7,7 +7,6 @@ const entry_amount: int = Consts.BLOCK_COUNT / 2 # 2 byte
 
 static var fat_ptr: int
 static var next_free: int
-static var used_blocks: int
 
 func init_table() -> void:
 	Disk.init_disk()
@@ -57,10 +56,47 @@ func fat_alloc_block(val: int) -> int:
 func fat_free_block(cluster: int) -> bool:
 	if (cluster < 2 or cluster >= Consts.BLOCK_COUNT or fat_get(cluster) == 0):
 		return false
-	fat_set(cluster, Consts.FAT_EOF)
+	fat_set(cluster, 0x00)
 	if (next_free > 2):
 		next_free -= 1
 	return true
+
+func fat_store_metadata(parent_cluster: int, metadata: PackedByteArray) -> int:
+	if (len(metadata) != Consts.METADATA_SIZE):
+		return Consts.ERROR.METADATA_ERROR
+	var sector: int = 0
+	var offset: int = 0
+	var found: bool = false
+	if (parent_cluster == 0):
+		var amount: int = Consts.ROOT_SECTORS
+		while (sector < amount and not found):
+			var buf: PackedByteArray = Disk.read_sector(Consts.FIRST_ROOT_OFF + sector)
+			for j in range(0, Consts.BLOCK_SIZE, 32):
+				if (buf[j] == Consts.FREE or buf[j] == Consts.DELETED):
+					found = true
+					offset = j
+					break
+			if (not found):
+				sector += 1
+		if (not found):
+			return Consts.ERROR.ROOT_FULL
+	else:
+		sector = parent_cluster
+		while (sector != Consts.FAT_EOF and not found):
+			var buf: PackedByteArray = Disk.read_sector(sector)
+			for j in range(0, Consts.BLOCK_SIZE, 32):
+				if (buf[j] == Consts.FREE or buf[j] == Consts.DELETED):
+					found = true
+					offset = j
+					break
+			if (not found):
+				sector = fat_get(sector)
+		if (not found):
+			return Consts.ERROR.DIR_FULL
+	
+	Disk.disk.seek(sector * Consts.BLOCK_SIZE + offset)
+	Disk.disk.store_buffer(metadata)
+	return 0
 
 func fat_create_file(parent_cluster: int, metadata: PackedByteArray) -> int:
 	return 0
