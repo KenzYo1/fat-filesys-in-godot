@@ -21,10 +21,7 @@ func align_up(size: int, to: int) -> int:
 	return ((size + to - 1) / to) * to
 
 func can_allocate(size: int) -> bool:
-	if (align_up(size, Consts.PAGE_FRAME_SIZE) > 
-		Paging.page_frame_manager.free_frames * Consts.PAGE_FRAME_SIZE):
-		return false
-	return true
+	return (size <= Paging.page_frame_manager.free_frames * Consts.PAGE_FRAME_SIZE)
 
 func grow_heap(size: int) -> bool:
 	if (!can_allocate(size)):
@@ -51,6 +48,11 @@ func mem_malloc(size: int) -> int:
 			found = true
 			addr = free_mem_heap[i].addr
 			var mem: mem_element = free_mem_heap.pop_at(i)
+			var new: mem_element = mem_element.new()
+			
+			new.addr = mem.addr + mem.size
+			new.size = size - mem.size
+			free_mem_heap.insert(i, mem)
 			used_mem_heap.append(mem)
 			break
 	
@@ -75,7 +77,7 @@ func mem_free(ptr: int) -> void:
 	var el_1: int = -1
 	var el_2: int = -1
 	for i in range(len(free_mem_heap) - 1):
-		if (free_mem_heap[i].addr == ptr - mem.size):
+		if (free_mem_heap[i].addr + free_mem_heap[i].size == ptr):
 			el_1 = i
 		if (free_mem_heap[i+1].addr == ptr + mem.size):
 			el_2 = i+1
@@ -85,13 +87,13 @@ func mem_free(ptr: int) -> void:
 	if (el_1 != -1):
 		mem.addr = free_mem_heap[el_1].addr
 		mem.size += free_mem_heap[el_1].size
-		free_mem_heap.pop_at(el_1).free()
+		free_mem_heap.pop_at(el_1)
 	if (el_2 != -1):
 		mem.size += free_mem_heap[el_2].size
-		free_mem_heap.pop_at(el_2).free()
+		free_mem_heap.pop_at(el_2)
 	for i in range(len(free_mem_heap) - 1):
 		if (free_mem_heap[i+1].addr > mem.addr):
 			free_mem_heap.insert(i, mem)
 			return
 	free_mem_heap.append(mem)
-		
+	
