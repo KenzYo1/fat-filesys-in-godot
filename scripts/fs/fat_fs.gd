@@ -61,40 +61,40 @@ func fat_free_block(cluster: int) -> bool:
 		next_free -= 1
 	return true
 
+func dir_sectors(cluster: int) -> Array[int]:
+	var sectors: Array[int] = []
+	if (cluster == 0):
+		for i in range(Consts.ROOT_SECTORS):
+			sectors.append(i + Consts.FIRST_ROOT_OFF)
+	else:
+		while (cluster >= 2 and cluster < Consts.FAT_EOF):
+			var first: int = Consts.FIRST_DATA_OFF + (cluster - 2) * Consts.SECTOR_PER_CLUSTER
+			for i in range(Consts.SECTOR_PER_CLUSTER):
+				sectors.append(first + i)
+			cluster = fat_get(cluster)
+	return sectors
+
 func fat_store_metadata(parent_cluster: int, metadata: PackedByteArray) -> int:
 	if (len(metadata) != Consts.METADATA_SIZE):
 		return Consts.ERROR.METADATA_ERROR
-	var sector: int = 0
-	var offset: int = 0
+	var sectors: Array[int] = dir_sectors(parent_cluster)
+	var s: int = sectors[0]
+	var off: int = 0
 	var found: bool = false
-	if (parent_cluster == 0):
-		var amount: int = Consts.ROOT_SECTORS
-		while (sector < amount and not found):
-			var buf: PackedByteArray = Disk.read_sector(Consts.FIRST_ROOT_OFF + sector)
-			for j in range(0, Consts.BLOCK_SIZE, 32):
-				if (buf[j] == Consts.FREE or buf[j] == Consts.DELETED):
-					found = true
-					offset = j
-					break
-			if (not found):
-				sector += 1
-		if (not found):
-			return Consts.ERROR.ROOT_FULL
-	else:
-		sector = parent_cluster
-		while (sector != Consts.FAT_EOF and not found):
-			var buf: PackedByteArray = Disk.read_sector(sector)
-			for j in range(0, Consts.BLOCK_SIZE, 32):
-				if (buf[j] == Consts.FREE or buf[j] == Consts.DELETED):
-					found = true
-					offset = j
-					break
-			if (not found):
-				sector = fat_get(sector)
-		if (not found):
-			return Consts.ERROR.DIR_FULL
+	var i: int = 0
 	
-	Disk.disk.seek(sector * Consts.BLOCK_SIZE + offset)
+	while (i < len(sectors) and not found):
+		s = sectors[i]
+		var buf: PackedByteArray = Disk.read_sector(s)
+		for j in range(0, Consts.BLOCK_SIZE, 32):
+			if (buf[j] == Consts.FREE or buf[j] == Consts.DELETED):
+				found = true
+				off = j
+				break
+		i += 1
+	if (not found):
+		return Consts.ERROR.ROOT_FULL if parent_cluster == 0 else Consts.ERROR.DIR_FULL
+	Disk.disk.seek(s * Consts.BLOCK_SIZE + off)
 	Disk.disk.store_buffer(metadata)
 	return 0
 
