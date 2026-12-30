@@ -15,6 +15,12 @@ func _init() -> void:
 	var ptr4: int = Mem.mem_malloc(10000)
 	print(ptr, ptr2, ptr3, ptr4)
 	print(Mem.free_mem_heap, Mem.used_mem_heap)
+	
+	var bytes: PackedByteArray = "I Love Aha".to_ascii_buffer()
+	for i in range(len(bytes)):
+		MemOps.store_byte(ptr2 + i, bytes[i])
+	for i in range(len(bytes)):
+		print(String.chr(MemOps.read_byte(ptr2 + i)))
 
 func create_image(path: String) -> void:
 	var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)

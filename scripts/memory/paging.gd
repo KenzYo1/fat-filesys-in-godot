@@ -72,4 +72,4 @@ static func paging_free_frame(virt_addr: int) -> bool:
 static func check_addr(virt_addr: int) -> bool:
 	var pd_idx: int = virt_addr >> 22
 	var pt_idx: int = (virt_addr >> 12) & 0x3FF
-	return (page_dir[pd_idx][pt_idx] & 0)
+	return (page_dir[pd_idx][pt_idx] & 1)

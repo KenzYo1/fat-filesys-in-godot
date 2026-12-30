@@ -16,7 +16,7 @@ static func store_byte(vaddr: int, val: int) -> bool:
 	Paging.VRAM[frame_addr] = val
 	return true
 
-static func read_byte(vaddr: int) -> bool:
+static func read_byte(vaddr: int) -> int:
 	var frame_addr: int = translate(vaddr)
 	if (frame_addr == -1):
 		return false
