@@ -122,14 +122,41 @@ func fat_create_file(parent_cluster: int, metadata: PackedByteArray) -> int:
 		else:
 			fat_set(prev, cluster)
 		prev = cluster
-	metadata.encode_s16(26, first)
+	metadata.encode_u16(26, first)
 	var res = fat_store_metadata(parent_cluster, metadata)
 	if (res != 0):
 		fat_free_chain(first)
-	return 0
+	return res
 
-func fat_create_dir(parent_cluster: int) -> int:
-	return 0
+func fat_create_dir(parent_cluster: int, metadata: PackedByteArray) -> int:
+	if (len(metadata) != Consts.METADATA_SIZE or metadata[11] != 0x10):
+		return Consts.ERROR.METADATA_ERROR
+	var cluster: int = fat_alloc_block(Consts.FAT_EOF)
+	if (cluster == -1):
+		fat_free_chain(cluster)
+		return Consts.ERROR.DIR_FULL
+	var buf: PackedByteArray = []
+	buf.resize(512)
+	buf.fill(0)
+	var first: int = Consts.FIRST_DATA_OFF + (cluster - 2) * Consts.SECTOR_PER_CLUSTER
+	for i in range(Consts.SECTOR_PER_CLUSTER):
+		Disk.write_sector(first + i, buf)
+	# first entry
+	buf[0] = '.'.unicode_at(0)
+	buf[11] = 0x10
+	buf.encode_s16(26, cluster)
+	# second entry
+	buf[32] = '.'.unicode_at(0)
+	buf[33] = '.'.unicode_at(0)
+	buf[32 + 11] = 0x10
+	buf.encode_u16(32 + 26, parent_cluster)
+	Disk.write_sector(first, buf)
+	
+	metadata.encode_u16(26, cluster)
+	var result: int = fat_store_metadata(parent_cluster, metadata)
+	if (result != 0):
+		fat_free_chain(cluster)
+	return result
 
 func fat_read_file(first_cluster: int) -> int:
 	return 0
