@@ -10,6 +10,7 @@ static var used_mem_heap: Array[mem_element]
 static var mem_heap_end: int
 
 static func init_heap() -> void:
+	Paging.paging_init()
 	Paging.paging_allocate_frame(0)
 	var new_mem: mem_element = mem_element.new()
 	new_mem.addr = 0
@@ -17,13 +18,13 @@ static func init_heap() -> void:
 	free_mem_heap.append(new_mem)
 	mem_heap_end = 4096
 
-func align_up(size: int, to: int) -> int:
+static func align_up(size: int, to: int) -> int:
 	return ((size + to - 1) / to) * to
 
-func can_allocate(size: int) -> bool:
+static func can_allocate(size: int) -> bool:
 	return (size <= Paging.page_frame_manager.free_frames * Consts.PAGE_FRAME_SIZE)
 
-func grow_heap(size: int) -> bool:
+static func grow_heap(size: int) -> bool:
 	if (!can_allocate(size)):
 		return false
 	var actual_size: int = align_up(size, Consts.PAGE_FRAME_SIZE)
@@ -42,7 +43,7 @@ func grow_heap(size: int) -> bool:
 	return true
 	
 # simple first fit
-func mem_malloc(size: int) -> int:
+static func mem_malloc(size: int) -> int:
 	var found: bool = false
 	var addr: int = -1
 	var mem: mem_element = null
@@ -67,7 +68,7 @@ func mem_malloc(size: int) -> int:
 	return addr
 
 
-func mem_free(ptr: int) -> void:
+static func mem_free(ptr: int) -> void:
 	var found: bool = false
 	var mem: mem_element = null
 	for i in range(len(used_mem_heap)):

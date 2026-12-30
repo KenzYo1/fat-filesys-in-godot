@@ -6,6 +6,15 @@ extends Node
 
 func _init() -> void:
 	create_image("res://disk.img")
+	Mem.init_heap()
+	
+	# test
+	var ptr: int = Mem.mem_malloc(1024)
+	var ptr2: int = Mem.mem_malloc(12)
+	var ptr3: int = Mem.mem_malloc(4096)
+	var ptr4: int = Mem.mem_malloc(10000)
+	print(ptr, ptr2, ptr3, ptr4)
+	print(Mem.free_mem_heap, Mem.used_mem_heap)
 
 func create_image(path: String) -> void:
 	var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)

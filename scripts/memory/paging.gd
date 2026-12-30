@@ -24,7 +24,7 @@ class pf_manager:
 
 static var page_frame_manager: pf_manager = pf_manager.new()
 
-func _init() -> void:
+static func paging_init() -> void:
 	page_dir.resize(1024)
 	page_frame_manager.frames.resize(Consts.PAGE_FRAME_COUNT)
 	page_frame_manager.frames.fill(0)
