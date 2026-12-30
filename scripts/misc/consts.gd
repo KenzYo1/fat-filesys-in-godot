@@ -11,3 +11,6 @@ const SECTOR_PER_CLUSTER: int = 4
 const RESERVED_SECTORS: int = 1
 const NUM_OF_FATS: int = 1
 const ROOT_ENTRIES: int = 512
+
+const SECTORS_PER_FAT: int = BLOCK_COUNT / 2 / BLOCK_SIZE
+const FIRST_FAT_OFF: int = 1
