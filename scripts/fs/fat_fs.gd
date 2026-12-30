@@ -67,7 +67,7 @@ func dir_sectors(cluster: int) -> Array[int]:
 		for i in range(Consts.ROOT_SECTORS):
 			sectors.append(i + Consts.FIRST_ROOT_OFF)
 	else:
-		while (cluster >= 2 and cluster < Consts.FAT_EOF):
+		while (cluster >= 2 and cluster <= Consts.FAT_EOF):
 			var first: int = Consts.FIRST_DATA_OFF + (cluster - 2) * Consts.SECTOR_PER_CLUSTER
 			for i in range(Consts.SECTOR_PER_CLUSTER):
 				sectors.append(first + i)
@@ -98,7 +98,34 @@ func fat_store_metadata(parent_cluster: int, metadata: PackedByteArray) -> int:
 	Disk.disk.store_buffer(metadata)
 	return 0
 
+func fat_free_chain(first_cluster: int) -> void:
+	while (first_cluster >= 2 and first_cluster <= Consts.FAT_EOF):
+		var next: int = fat_get(first_cluster)
+		if (not fat_free_block(first_cluster)):
+			break
+		first_cluster = next
+
 func fat_create_file(parent_cluster: int, metadata: PackedByteArray) -> int:
+	if (len(metadata) != Consts.METADATA_SIZE):
+		return Consts.ERROR.METADATA_ERROR
+	var size: int = metadata.decode_u32(28)
+	var cluster_size = Consts.SECTOR_PER_CLUSTER * Consts.BLOCK_SIZE
+	var amount: int = Mem.align_up(size, cluster_size) / cluster_size
+	var first: int = 0
+	var prev: int = 0
+	for i in range(amount):
+		var cluster: int = fat_alloc_block(Consts.FAT_EOF)
+		if (cluster == -1):
+			fat_free_chain(first)
+		if (amount == 0):
+			first = cluster
+		else:
+			fat_set(prev, cluster)
+		prev = cluster
+	metadata.encode_s16(26, first)
+	var res = fat_store_metadata(parent_cluster, metadata)
+	if (res != 0):
+		fat_free_chain(first)
 	return 0
 
 func fat_create_dir(parent_cluster: int) -> int:
