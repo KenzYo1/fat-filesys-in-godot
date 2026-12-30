@@ -14,3 +14,4 @@ const ROOT_ENTRIES: int = 512
 
 const SECTORS_PER_FAT: int = BLOCK_COUNT / 2 / BLOCK_SIZE
 const FIRST_FAT_OFF: int = 1
+const FAT_EOF: int = 0x00

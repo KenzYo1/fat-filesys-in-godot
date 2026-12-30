@@ -6,6 +6,8 @@ extends Node
 const entry_amount: int = Consts.BLOCK_COUNT / 2 # 2 byte
 
 static var fat_ptr: int
+static var next_free: int
+static var used_blocks: int
 
 func init_table() -> void:
 	Disk.init_disk()
@@ -13,6 +15,7 @@ func init_table() -> void:
 	fat_set(0, 0xFFF0)
 	fat_set(1, 0xFFFF)
 	fat_flush()
+	next_free = 2
 
 func fat_get(cluster: int) -> int:
 	var low: int = MemOps.read_byte(fat_ptr + cluster * 2)
@@ -41,11 +44,23 @@ func fat_flush() -> void:
 # [26--27] first cluster
 # [28--31] file size
  
-func fat_alloc_block(size: int) -> int:
-	return 0
+func fat_alloc_block(val: int) -> int:
+	var i: int = next_free
+	while (i < Consts.BLOCK_COUNT and fat_get(i) != 0):
+		i += 1
+	if (i >= Consts.BLOCK_COUNT):
+		return -1
+	fat_set(i, val)
+	next_free = i + 1
+	return i
 
-func fat_free_block(block_addr: int) -> bool:
-	return false
+func fat_free_block(cluster: int) -> bool:
+	if (cluster < 2 or cluster >= Consts.BLOCK_COUNT or fat_get(cluster) == 0):
+		return false
+	fat_set(cluster, Consts.FAT_EOF)
+	if (next_free > 2):
+		next_free -= 1
+	return true
 
 func fat_create_file(parent_cluster: int, metadata: PackedByteArray) -> int:
 	return 0
