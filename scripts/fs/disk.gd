@@ -1,8 +1,11 @@
 class_name Disk
 extends Node
 
+static var disk: FileAccess
+
 static func init_disk() -> void:
 	create_image("res://disk.img")
+	disk = FileAccess.open("res://disk.img", FileAccess.READ_WRITE)
 
 static func create_image(path: String) -> void:
 	var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)
