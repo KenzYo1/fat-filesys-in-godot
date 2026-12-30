@@ -2,7 +2,7 @@ class_name Paging
 extends Node
 
 # vRAM 
-static var VRAM: Array[PackedByteArray]
+static var VRAM: PackedByteArray
 
 # the classsiccc two level paging for 32 bit address
 
@@ -28,9 +28,7 @@ class pf_manager:
 static var page_frame_manager: pf_manager = pf_manager.new()
 
 static func paging_init() -> void:
-	VRAM.resize(Consts.PAGE_FRAME_COUNT)
-	for i in range(Consts.PAGE_FRAME_COUNT):
-		VRAM[i].resize(Consts.PAGE_FRAME_SIZE)
+	VRAM.resize(Consts.VRAM_SIZE)
 	page_dir.resize(1024)
 	page_frame_manager.frames.resize(Consts.PAGE_FRAME_COUNT)
 	page_frame_manager.frames.fill(0)

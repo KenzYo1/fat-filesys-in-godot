@@ -9,8 +9,16 @@ static func translate(vaddr: int) -> int:
 	var phys_base: int = (Paging.page_dir[pd_idx][pt_idx]) & ~0xFFF
 	return (phys_base | (vaddr & 0xFFF))
 
-static func load_bytes(vaddr: int, size: int) -> bool:
-	return false
+static func store_byte(vaddr: int, val: int) -> bool:
+	var frame_addr: int = translate(vaddr)
+	if (frame_addr == -1):
+		return false
+	Paging.VRAM[frame_addr] = val
+	return true
 
-static func read_bytes(vaddr: int, size: int) -> bool:
-	return false
+static func read_byte(vaddr: int) -> bool:
+	var frame_addr: int = translate(vaddr)
+	if (frame_addr == -1):
+		return false
+	return Paging.VRAM[frame_addr]
+	
