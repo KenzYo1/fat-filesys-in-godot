@@ -15,6 +15,7 @@ func init_table() -> void:
 	fat_set(1, 0xFFFF)
 	fat_flush()
 	next_free = 2
+	
 
 func fat_get(cluster: int) -> int:
 	var low: int = MemOps.read_byte(fat_ptr + cluster * 2)
@@ -126,6 +127,7 @@ func fat_create_file(parent_cluster: int, metadata: PackedByteArray) -> int:
 	var res = fat_store_metadata(parent_cluster, metadata)
 	if (res != 0):
 		fat_free_chain(first)
+	fat_flush()
 	return res
 
 func fat_create_dir(parent_cluster: int, metadata: PackedByteArray) -> int:
@@ -156,6 +158,7 @@ func fat_create_dir(parent_cluster: int, metadata: PackedByteArray) -> int:
 	var result: int = fat_store_metadata(parent_cluster, metadata)
 	if (result != 0):
 		fat_free_chain(cluster)
+	fat_flush()
 	return result
 
 func fat_read_file(first_cluster: int) -> int:

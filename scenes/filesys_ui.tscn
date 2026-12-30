@@ -1,5 +1,11 @@
 [gd_scene format=3 uid="uid://d1xjbmaja2imo"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7n77a"]
+bg_color = Color(0.76500994, 0.9242314, 0.99999994, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3ydn5"]
+bg_color = Color(0.4359283, 0.6040815, 0.86634076, 1)
+
 [node name="FilesysUI" type="Control" unique_id=1316236556]
 layout_mode = 3
 anchors_preset = 15
@@ -7,3 +13,33 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="Window" type="Panel" parent="." unique_id=1747514975]
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_7n77a")
+metadata/_edit_group_ = true
+
+[node name="Header" type="Panel" parent="Window" unique_id=1388651166]
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 80.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_3ydn5")
+metadata/_edit_group_ = true
+
+[node name="Label" type="Label" parent="Window/Header" unique_id=278416870]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -259.0
+offset_top = -34.5
+offset_right = 259.0
+offset_bottom = 34.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 50
+text = "FAT Aha File Manager"
