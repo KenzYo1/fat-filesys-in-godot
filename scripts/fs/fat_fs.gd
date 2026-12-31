@@ -161,8 +161,17 @@ func fat_create_dir(parent_cluster: int, metadata: PackedByteArray) -> int:
 	fat_flush()
 	return result
 
-func fat_read_file(first_cluster: int) -> int:
-	return 0
+func fat_read_file(first_cluster: int, amount: int) -> PackedByteArray:
+	var buf: PackedByteArray = []
+	var c: int = first_cluster
+	while (c >= 2 and c < Consts.FAT_EOF and len(buf) < amount):
+		var first: int = Consts.FIRST_DATA_OFF + (c - 2) * Consts.SECTOR_PER_CLUSTER
+		for i in range(Consts.SECTOR_PER_CLUSTER):
+			buf.append_array(Disk.read_sector(first + i))
+		c = fat_get(c)
+		if (len(buf) > amount):
+			buf.resize(amount)
+	return buf
 
 func fat_update_file(first_cluster: int, buf: PackedByteArray) -> int:
 	return 0
